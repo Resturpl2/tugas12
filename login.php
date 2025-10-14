@@ -1,12 +1,16 @@
 <?php
 session_start();
 
-// Login sederhana (tanpa database)
+// Login sederhana tanpa database
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = trim($_POST["username"]);
     $password = trim($_POST["password"]);
 
-    if ($username === "admin" && $password === "12345") {
+    if ($username === "admin" && $password === "123") {
+        $_SESSION["user"] = $username;
+        header("Location: index.php");
+        exit();
+    } elseif ($username === "user" && $password === "user123") {
         $_SESSION["user"] = $username;
         header("Location: index.php");
         exit();
@@ -22,80 +26,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login | SB Admin Pro</title>
 <style>
-    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    * {
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
 
     body {
         margin: 0;
-        height: 100vh;
+        min-height: 100vh;
         display: flex;
         justify-content: center;
         align-items: center;
-        overflow: hidden;
-        transition: all 1s ease;
+        flex-direction: column;
         background: linear-gradient(135deg, #141E30, #243B55);
         color: #fff;
+        overflow: hidden;
     }
 
-    /* ☀️ MODE TERANG */
-    body.light-mode {
-        background: linear-gradient(135deg, #e0eafc, #cfdef3);
-        color: #222;
-    }
-
-    /* 🔘 Tombol mode */
-    header {
-        position: absolute;
-        top: 25px;
-        right: 30px;
-    }
-
-    .mode-btn {
-        padding: 10px 18px;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(10px);
-        color: #fff;
-        font-weight: 500;
-        transition: 0.4s;
-    }
-
-    .light-mode .mode-btn {
-        background: rgba(0, 0, 0, 0.1);
-        color: #222;
-    }
-
-    .mode-btn:hover { transform: scale(1.05); }
-
-    /* ✨ Login box */
+    /* 💎 Kotak Login */
     .login-box {
-        width: 340px;
-        padding: 40px;
+        width: 90%;
+        max-width: 360px;
+        padding: 40px 30px;
         border-radius: 20px;
-        text-align: center;
         background: rgba(255, 255, 255, 0.1);
         backdrop-filter: blur(12px);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        text-align: center;
         animation: fadeIn 1s ease;
-        transition: all 0.8s ease;
-    }
-
-    .light-mode .login-box {
-        background: rgba(255, 255, 255, 0.7);
-        box-shadow: 0 0 25px rgba(0, 0, 0, 0.1);
+        z-index: 1;
     }
 
     h2 {
-        margin-bottom: 20px;
         font-weight: 600;
-        letter-spacing: 1px;
+        margin-bottom: 25px;
+        font-size: 22px;
     }
 
     input {
         width: 100%;
         padding: 12px;
-        margin: 10px 0;
+        margin: 8px 0;
         border-radius: 10px;
         border: none;
         outline: none;
@@ -103,10 +74,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         transition: 0.3s;
     }
 
-    input:focus { box-shadow: 0 0 8px rgba(0, 255, 255, 0.5); }
-
-    .light-mode input:focus {
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+    input:focus {
+        box-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
     }
 
     .btn {
@@ -119,19 +88,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         cursor: pointer;
         transition: 0.3s;
         font-weight: 500;
+        font-size: 15px;
+        margin-top: 10px;
     }
 
     .btn:hover {
         background: #0077b6;
         transform: translateY(-2px);
-    }
-
-    .light-mode .btn {
-        background: #2ecc71;
-    }
-
-    .light-mode .btn:hover {
-        background: #27ae60;
     }
 
     .error {
@@ -140,29 +103,37 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         border-radius: 8px;
         margin-bottom: 10px;
         color: #ffb3b3;
+        font-size: 14px;
         animation: fadeIn 0.6s ease;
     }
 
-    .light-mode .error {
-        color: #c0392b;
-        background: rgba(255, 0, 0, 0.1);
-    }
-
-    /* 🔮 Efek background neon */
+    /* 🔮 Efek latar belakang neon */
     .bg-shape {
         position: absolute;
         border-radius: 50%;
         filter: blur(120px);
         opacity: 0.6;
-        z-index: -1;
+        z-index: 0;
         animation: float 10s ease-in-out infinite alternate;
     }
-    .shape1 { width: 350px; height: 350px; background: #00b4d8; top: 10%; left: 10%; }
-    .shape2 { width: 400px; height: 400px; background: #0077b6; bottom: 10%; right: 15%; }
 
-    .light-mode .shape1 { background: #a1c4fd; }
-    .light-mode .shape2 { background: #c2e9fb; }
+    .shape1 {
+        width: 350px;
+        height: 350px;
+        background: #00b4d8;
+        top: 10%;
+        left: 10%;
+    }
 
+    .shape2 {
+        width: 400px;
+        height: 400px;
+        background: #0077b6;
+        bottom: 10%;
+        right: 15%;
+    }
+
+    /* 🌀 Animasi */
     @keyframes float {
         from { transform: translateY(0); }
         to { transform: translateY(-40px); }
@@ -172,14 +143,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         from { opacity: 0; transform: translateY(-20px); }
         to { opacity: 1; transform: translateY(0); }
     }
+
+    /* 📱 Responsif */
+    @media (max-width: 768px) {
+        .login-box { padding: 30px 20px; }
+    }
+
+    @media (max-width: 480px) {
+        .login-box { width: 90%; padding: 25px 15px; }
+        h2 { font-size: 20px; }
+        input, .btn { font-size: 13px; }
+    }
 </style>
 </head>
 <body>
-
-<!-- 🌗 Tombol mode -->
-<header>
-    <button class="mode-btn" onclick="toggleMode()">🌙/☀️</button>
-</header>
 
 <!-- 🔮 Background efek -->
 <div class="bg-shape shape1"></div>
@@ -199,12 +176,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <button class="btn" type="submit">Masuk</button>
     </form>
 </div>
-
-<script>
-function toggleMode() {
-    document.body.classList.toggle('light-mode');
-}
-</script>
 
 </body>
 </html>
